@@ -27,7 +27,7 @@ import sys
 import os
 import pwd
 import time
-import cStringIO
+import io
 from datetime import datetime
 
 try :
@@ -106,7 +106,7 @@ class PKRefund(PyKotaTool) :
 
     def initPDF(self, logo) :
         """Initializes the PDF document."""
-        self.pdfDocument = cStringIO.StringIO()
+        self.pdfDocument = io.BytesIO()
         self.canvas = c = canvas.Canvas(self.pdfDocument, \
                                         pagesize=self.pagesize, \
                                         pageCompression=1)

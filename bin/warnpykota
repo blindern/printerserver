@@ -32,7 +32,7 @@ import socket
 import smtplib
 from email.mime.text import MIMEText
 from email.header import Header
-import email.Utils
+import email.utils
 
 import pykota.appinit
 from pykota.utils import run
@@ -73,7 +73,7 @@ class WarnPyKota(PyKotaTool) :
         msg["Subject"] = Header(subject.encode(self.charset, "replace"), charset=self.charset)
         msg["From"] = adminmail
         msg["To"] = usermail
-        msg["Date"] = email.Utils.formatdate(localtime=True)
+        msg["Date"] = email.utils.formatdate(localtime=True)
         self.sendMessage(adminmail, usermail, msg.as_string())
 
     def sendMessageToAdmin(self, adminmail, subject, message) :

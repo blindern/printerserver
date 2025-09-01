@@ -29,17 +29,17 @@ import time
 import errno
 import tempfile
 import subprocess
-import cStringIO
+import io
 import shlex
 import signal
-import md5
+import hashlib
 import fnmatch
 import pwd
 import socket
 import smtplib
 from email.mime.text import MIMEText
 from email.header import Header
-import email.Utils
+import email.utils
 from datetime import datetime, timedelta
 
 import pykota.appinit
@@ -169,7 +169,7 @@ class CUPSBackend(PyKotaTool) :
                         # each line is of the form :
                         # 'xxxx xxxx "xxxx xxx" "xxxx xxx"'
                         # so we have to decompose it carefully
-                        fdevice = cStringIO.StringIO(d)
+                        fdevice = io.StringIO(d)
                         tokenizer = shlex.shlex(fdevice)
                         tokenizer.wordchars = tokenizer.wordchars + \
                                                         r".:,?!~/\_$*-+={}[]()#"
@@ -455,7 +455,7 @@ class CUPSBackend(PyKotaTool) :
         CHUNK = 64*1024         # read 64 Kb at a time
         dummy = 0
         sizeread = 0
-        checksum = md5.new()
+        checksum = hashlib.md5()
         while 1 :
             data = infile.read(CHUNK)
             if not data :
@@ -959,7 +959,7 @@ class CUPSBackend(PyKotaTool) :
                                 msg["Cc"] = adminmail
                         else :
                             msg["To"] = adminmail
-                        msg["Date"] = email.Utils.formatdate(localtime=True)
+                        msg["Date"] = email.utils.formatdate(localtime=True)
                         server.sendmail(adminmail, destination, msg.as_string())
                     except smtplib.SMTPException as answer :
                         try :

@@ -26,7 +26,7 @@
 import sys
 import os
 import time
-import cStringIO
+import io
 import subprocess
 
 try :
@@ -81,7 +81,7 @@ class PyKotaBanner(Tool) :
 
     def genPDF(self, pagesize, logo, url, text, savetoner) :
         """Generates the banner in PDF format, return the PDF document as a string."""
-        document = cStringIO.StringIO()
+        document = io.BytesIO()
         c = canvas.Canvas(document, pagesize=pagesize, pageCompression=1)
 
         c.setAuthor(self.effectiveUserName)

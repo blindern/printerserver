@@ -27,10 +27,7 @@ import sys
 import os
 import cgi
 import urllib
-try:
-    import cStringIO as StringIO
-except ImportError:
-    from io import StringIO
+from io import StringIO
 from xml.sax import saxutils
 
 import pykota.appinit

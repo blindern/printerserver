@@ -30,7 +30,7 @@ is 16868. Use this as a base to extend the LDAP schema.
 import sys
 import types
 import time
-import md5
+import hashlib
 import base64
 import random
 from datetime import datetime, timedelta, timezone
@@ -122,7 +122,7 @@ class Storage(BaseStorage) :
 
            TODO : this one is not unique accross several print servers, but should be sufficient for testing.
         """
-        return md5.md5("%s-%s" % (time.time(), random.random())).hexdigest()
+        return hashlib.md5(("%s-%s" % (time.time(), random.random())).encode('utf-8')).hexdigest()
 
     def normalizeFields(self, fields) :
         """Ensure all items are lists."""
