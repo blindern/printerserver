@@ -105,16 +105,13 @@ class Tool :
         self.logdebug("Command line arguments : %s" % arguments)
 
     def display(self, message) :
-        """Display a message after ensuring the correct charset is used."""
-        sys.stdout.write(message.encode(self.charset,
-                                            "replace"))
+        """Display a message ensuring it's a string."""
+        sys.stdout.write(message)
 
     def logdebug(self, message) :
         """Logs something to debug output if debug is enabled."""
         if self.debug :
-            self.logger.log_message(message.encode(self.charset, \
-                                                   "replace"), \
-                                    "debug")
+            self.logger.log_message(message, "debug")
 
     def printInfo(self, message, level="info") :
         """Sends a message to standard error."""

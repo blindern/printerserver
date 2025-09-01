@@ -288,7 +288,7 @@ class PKRefund(PyKotaTool) :
                     self.display("%s\n" % (_("Credits : %.3f") % job.JobPrice))
 
                     while True :
-                        answer = raw_input("\t%s ? " % _("Refund (Y/N)")).strip().upper()
+                        answer = input("\t%s ? " % _("Refund (Y/N)")).strip().upper()
                         if answer == _("Y") :
                             nbpages += job.JobSize
                             nbcredits += job.JobPrice

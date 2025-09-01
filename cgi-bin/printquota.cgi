@@ -109,7 +109,9 @@ class PyKotaReportGUI(PyKotaTool) :
                                  version.__author__,
                                  saxutils.escape(version.__gplblurb__)))
         for c in content :
-            sys.stdout.write(c.encode(self.charset, "replace"))
+            if isinstance(c, bytes):
+                c = c.decode(self.charset, "replace")
+            sys.stdout.write(c)
         sys.stdout.flush()
 
     def error(self, message) :

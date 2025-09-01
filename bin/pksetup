@@ -230,7 +230,7 @@ class PyKotaSetup :
     def yesno(self, message) :
         """Asks the end user some question and returns the answer."""
         try :
-            return raw_input("\n%s ? " % message).strip().upper()[0] == 'Y'
+            return input("\n%s ? " % message).strip().upper()[0] == 'Y'
         except IndexError :
             return False
 
@@ -406,10 +406,10 @@ class PyKotaSetup :
         """Installation procedure."""
         self.installPyKotaFiles()
         self.waitPrintersOnline()
-        adminname = raw_input("What is the name of the print administrator ? ").strip()
-        adminemail = raw_input("What is the email address of the print administrator ? ").strip()
-        dnsdomain = raw_input("What is your DNS domain name ? ").strip()
-        smtpserver = raw_input("What is the hostname or IP address of your SMTP server ? ").strip()
+        adminname = input("What is the name of the print administrator ? ").strip()
+        adminemail = input("What is the email address of the print administrator ? ").strip()
+        dnsdomain = input("What is your DNS domain name ? ").strip()
+        smtpserver = input("What is the hostname or IP address of your SMTP server ? ").strip()
         homedirectory = self.addPyKotaUser()
         if homedirectory is None :
             sys.stderr.write("Installation can't proceed. You MUST create a system user named 'pykota'.\n")

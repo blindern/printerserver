@@ -53,23 +53,19 @@ def setenv(varname, value, charset) :
     """Sets an environment variable."""
     if value is None :
         value = "None"
-    os.environ[varname] = value.encode(charset, "replace")
+    if isinstance(value, bytes):
+        value = value.decode(charset, "replace")
+    os.environ[varname] = value
 
 def initgettext(lang, cset) :
     """Initializes gettext translations for PyKota."""
     try :
-        try :
-            trans = gettext.translation("pykota", \
-                                        languages=["%s.%s" % (lang,
-                                                              cset)],
-                                        codeset=cset)
-        except TypeError : # Python <2.4
-            trans = gettext.translation("pykota",
-                                        languages=["%s.%s" % (lang,
-                                                              cset)])
-        trans.install(unicode=True)
+        trans = gettext.translation("pykota",
+                                    languages=["%s.%s" % (lang,
+                                                          cset)])
+        trans.install()
     except :
-        gettext.NullTranslations().install(unicode=True)
+        gettext.NullTranslations().install()
 
 def getpreferredlanguage() :
     """Returns the preferred language."""
@@ -119,7 +115,9 @@ def getdefaultcharset() :
 
 def logerr(text) :
     """Logs an unicode text to stderr."""
-    sys.stderr.write(text.encode(getdefaultcharset(), "replace"))
+    if isinstance(text, bytes):
+        text = text.decode(getdefaultcharset(), "replace")
+    sys.stderr.write(text)
     sys.stderr.flush()
 
 def loginvalidparam(opt, value, defaultvalue=None, additionalinfo=None) :
@@ -141,7 +139,8 @@ def crashed(message="Bug in PyKota") :
     from pykota.version import __version__
     lines = []
     for line in traceback.format_exception(*sys.exc_info()) :
-        line = line.decode(getdefaultcharset(), "replace")
+        if isinstance(line, bytes):
+            line = line.decode(getdefaultcharset(), "replace")
         lines.extend([l for l in line.split("\n") if l])
     msg = "ERROR: ".join(["%s\n" % l for l in (["ERROR: PyKota v%s" % __version__, message] + lines)])
     logerr(msg)

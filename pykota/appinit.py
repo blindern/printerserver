@@ -31,5 +31,3 @@ from pykota.utils import initlocale, initgettext
 (lang, charset) = initlocale(os.environ.get("PYKOTALANG", ""),
                              os.environ.get("PYKOTACHARSET"))
 initgettext(lang, charset)
-
-sys.argv = [a.decode(charset, "replace") for a in sys.argv]

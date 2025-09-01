@@ -27,7 +27,10 @@ import sys
 import os
 import cgi
 import urllib
-import cStringIO
+try:
+    import cStringIO as StringIO
+except ImportError:
+    from io import StringIO
 from xml.sax import saxutils
 
 import pykota.appinit
@@ -111,7 +114,9 @@ class PyKotMeGUI(PyKotaTool) :
                                  version.__author__,
                                  saxutils.escape(version.__gplblurb__)))
         for c in content :
-            sys.stdout.write(c.encode(self.charset, "replace"))
+            if isinstance(c, bytes):
+                c = c.decode(self.charset, "replace")
+            sys.stdout.write(c)
         sys.stdout.flush()
 
     def error(self, message) :
@@ -155,9 +160,9 @@ class PyKotMeGUI(PyKotaTool) :
         self.body += "<br />"
         if inputfile :
             try :
-                parser = analyzer.PDLAnalyzer(cStringIO.StringIO(inputfile))
+                parser = analyzer.PDLAnalyzer(StringIO.StringIO(inputfile))
                 jobsize = parser.getJobSize()
-            except pdlparser.PDLParserError, msg :
+            except pdlparser.PDLParserError as msg :
                 self.body += '<p><font color="red">%s</font></p>' % msg
                 jobsize = 0 # unknown file format ?
             else :

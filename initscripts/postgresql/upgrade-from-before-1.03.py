@@ -54,7 +54,7 @@ def open_database(dbname="pykota") :
     """Returns the database object or None if we can't connect to it."""
     try :
         pykotadb = pg.connect(host="localhost", port=5432, dbname=dbname, user="postgres")
-    except pg.error, msg :
+    except pg.error as msg :
         sys.stderr.write("%s\n" % msg)
         sys.stderr.write("Unable to connect to the local PostgreSQL server.\nPlease modify the open_database() method in %s\nto connect to the correct PostgreSQL server\nand relaunch the script.\n" % sys.argv[0])
         return
@@ -74,14 +74,14 @@ def main() :
     """Does the work."""
 
     # First we make a dump of the old database
-    print "Dumping old database for safety...",
+    print("Dumping old database for safety...", end='')
     if not dump_old_database() :
         sys.stderr.write("Error while dumping old database. ABORTED.\n")
         return -1
-    print "Done."
+    print("Done.")
 
     # Second we try to connect to it
-    print "Extracting datas from old database...",
+    print("Extracting datas from old database...", end='')
     db = open_database()
     if db is None :
         sys.stderr.write("Impossible to connect to old PyKota database. ABORTED.\nAre you sure you are upgrading an existing installation ?\n")
@@ -94,10 +94,10 @@ def main() :
 
     # Fourth close the database
     db.close()
-    print "Done."
+    print("Done.")
 
     # Fifth we delete the old database !
-    answer = raw_input("The old database will be deleted for the upgrade to take place.\nAre you sure you want to continue (y/N) ? ")
+    answer = input("The old database will be deleted for the upgrade to take place.\nAre you sure you want to continue (y/N) ? ")
     if answer[0:1].upper() != 'Y' :
         sys.stderr.write("User wants to stop now ! ABORTED.\n")
         return -1
@@ -107,7 +107,7 @@ def main() :
         return -1
     try :
         db.query("DROP DATABASE pykota;")
-    except pg.error, msg :
+    except pg.error as msg :
         sys.stderr.write("Impossible to delete old database. ABORTED.\n%s\n" % msg)
         db.close()
         return -1
@@ -115,23 +115,23 @@ def main() :
         db.close()
 
     # Sixth we create the new database
-    print "Creating the new database...",
+    print("Creating the new database...", end='')
     if not create_new_database() :
         sys.stderr.write("impossible to create new database ! ABORTED.\n")
         return -1
-    print "Done."
+    print("Done.")
 
     # Seventh we restore old data
-    print "Restoring old datas..."
+    print("Restoring old datas...")
     db = open_database()
     if db is None :
         sys.stderr.write("Impossible to connect to new PyKota database. ABORTED.\nOld database will be restored if possible.")
-        print "An error occured, I'll try to restore the original database..."
+        print("An error occured, I'll try to restore the original database...")
         if not restore_original_database() :
             sys.stderr.write("Shit ! A double-error occured !!!\nPlease report problem to your database administrator.\n")
             sys.stderr.write("And file a bug report to alet@librelogiciel.com\n")
         else :
-            print "Done."
+            print("Done.")
         return -1
     db.query("BEGIN;")
     try :
@@ -148,7 +148,7 @@ def main() :
         for oldquota in oldquotas.dictresult() :
             db.query("INSERT INTO userpquota (userid, printerid, pagecounter, lifepagecounter, softlimit, hardlimit, datelimit) VALUES (%s, %s, %s, %s, %s, %s, %s);" %
                                               (doQuote(newusers[oldquota["userid"]]) , doQuote(newprinters[oldquota["printerid"]]), doQuote(oldquota["pagecounter"]), doQuote(oldquota["lifepagecounter"]), doQuote(oldquota["softlimit"]), doQuote(oldquota["hardlimit"]), doQuote(oldquota["datelimit"])))
-    except pg.error, msg :
+    except pg.error as msg :
         sys.stderr.write("ERROR : %s\nABORTED.\n" % msg)
         db.query("ROLLBACK;")
         db.close()
@@ -161,8 +161,8 @@ def main() :
     else :
         db.query("COMMIT;")
         db.close()
-    print "Done."
-    print "NB : Last job on each printer was lost. This is normal !"
+    print("Done.")
+    print("NB : Last job on each printer was lost. This is normal !")
     return 0
 
 if __name__ == "__main__" :
