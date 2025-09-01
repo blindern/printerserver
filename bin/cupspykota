@@ -1,4 +1,4 @@
-#! /usr/bin/env python
+#! /usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
 # PyKota : Print Quotas for CUPS
@@ -28,7 +28,7 @@ import fcntl
 import time
 import errno
 import tempfile
-import popen2
+import subprocess
 import cStringIO
 import shlex
 import signal
@@ -671,11 +671,15 @@ class CUPSBackend(PyKotaTool) :
             if os.access(bannerfileorcommand, os.X_OK) or \
                   not os.path.isfile(bannerfileorcommand) :
                 self.logdebug("Launching %s to generate a banner." % bannerfileorcommand)
-                child = popen2.Popen3(bannerfileorcommand.encode(self.charset, "replace"), capturestderr=1)
-                self.runOriginalBackend(child.fromchild, isBanner=1)
-                child.tochild.close()
-                child.childerr.close()
-                child.fromchild.close()
+                child = subprocess.Popen(bannerfileorcommand.encode(self.charset, "replace"),
+                                       shell=True,
+                                       stdin=subprocess.PIPE,
+                                       stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE)
+                self.runOriginalBackend(child.stdout, isBanner=1)
+                child.stdin.close()
+                child.stderr.close()
+                child.stdout.close()
                 status = child.wait()
                 if os.WIFEXITED(status) :
                     status = os.WEXITSTATUS(status)

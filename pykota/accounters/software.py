@@ -23,7 +23,6 @@
 """This module handles software page counting for PyKota."""
 
 import os
-import popen2
 
 from pykota.errors import PyKotaAccounterError
 from pykota.accounter import AccounterBase

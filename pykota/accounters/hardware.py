@@ -24,7 +24,7 @@
 
 import os
 import signal
-import popen2
+import subprocess
 
 from pykota.errors import PyKotaAccounterError
 from pykota.accounter import AccounterBase
@@ -122,9 +122,13 @@ class Accounter(AccounterBase) :
         while 1 :
             self.filter.printInfo(_("Launching HARDWARE(%s)...") % commandline)
             pagecounter = None
-            child = popen2.Popen4(commandline)
+            child = subprocess.Popen(commandline,
+                                   shell=True,
+                                   stdin=subprocess.PIPE,
+                                   stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT)
             try :
-                answer = child.fromchild.read()
+                answer = child.stdout.read().decode('utf-8', errors='replace')
             except IOError :
                 # we were interrupted by a signal, certainely a SIGTERM
                 # caused by the user cancelling the current job
@@ -142,8 +146,8 @@ class Accounter(AccounterBase) :
                         self.filter.printInfo(_("Line [%s] skipped in accounter's output. Trying again...") % lines[i])
                     else :
                         break
-            child.fromchild.close()
-            child.tochild.close()
+            child.stdout.close()
+            child.stdin.close()
             try :
                 status = child.wait()
             except OSError as msg :
