@@ -1,0 +1,70 @@
+# For development and tests only. The network aliases replace the production
+# hosts, so that the image runs with its real configuration.
+
+name: printerserver
+
+services:
+  printerserver:
+    build: .
+    image: ${IMAGE:-printerserver}
+    environment:
+      PRINTER_URI: socket://printer
+    # Never look up the production hosts, even while db or ldap is down.
+    dns: 127.0.0.1
+    ports:
+      - "127.0.0.1:4631:631"
+    volumes:
+      - ldap-certs:/etc/fbs:ro
+      - ./tests/db/pykotadmin.conf:/etc/pykota/pykotadmin.conf:ro
+    depends_on:
+      db: { condition: service_healthy }
+      ldap: { condition: service_healthy }
+      printer: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "lpstat -r && getent passwd beboer1"]
+      interval: 1s
+      retries: 30
+
+  printer:
+    build: tests
+    image: printerserver-tests
+    command: ["python3", "printer.py"]
+    init: true
+
+  ldap:
+    image: printerserver-tests
+    command: ["./ldap/run.sh"]
+    volumes:
+      - ldap-certs:/certs
+    networks:
+      default:
+        aliases: [ldap.zt.foreningenbs.no]
+    healthcheck:
+      test: ["CMD", "ldapsearch", "-x", "-H", "ldap://localhost", "-b", "dc=foreningenbs,dc=no", "-s", "base"]
+      interval: 1s
+      retries: 30
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: pykota
+      POSTGRES_PASSWORD: test
+    volumes:
+      - ./tests/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      default:
+        aliases: [postgresql-1.zt.foreningenbs.no]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost"]
+      interval: 1s
+      retries: 30
+
+  test:
+    image: printerserver-tests
+    command: ["python3", "-m", "unittest", "-v"]
+    profiles: [test]
+    depends_on:
+      printerserver: { condition: service_healthy }
+
+volumes:
+  ldap-certs:
