@@ -1,0 +1,11 @@
+# name | description | LDAP groups allowed to print, in addition to lpadmin
+beboer         | For beboere (faktureres på husleia) | ansatt beboer
+dugnaden       | Faktureres kontoret                 | ansatt dugnaden dugnadprinter
+ffhost         | Festforening høst                   | ffhprinter
+ffvaar         | Festforening vår                    | ffvprinter
+fs             | Foreningsstyret (faktureres ikke)   | foreningsstyret fsprinter
+hyttestyret    | Hyttestyret                         | hytteprinter hyttestyret
+kollegiet      | Kollegiet                           | ansatt kollegiet kollegietprinter
+printeroppmann | Printeroppmann (faktureres ikke)    |
+uka            | UKA                                 | ukaprinter ukestyret
+velferden      | Velferden (oppmenn) (faktureres ikke) | velferdprinter

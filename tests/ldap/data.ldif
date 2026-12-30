@@ -1,0 +1,65 @@
+dn: dc=foreningenbs,dc=no
+objectClass: domain
+dc: foreningenbs
+
+dn: ou=Users,dc=foreningenbs,dc=no
+objectClass: organizationalUnit
+ou: Users
+
+dn: ou=Groups,dc=foreningenbs,dc=no
+objectClass: organizationalUnit
+ou: Groups
+
+dn: uid=beboer1,ou=Users,dc=foreningenbs,dc=no
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: beboer1
+cn: Beboer 1
+sn: 1
+uidNumber: 10001
+gidNumber: 20000
+homeDirectory: /home/beboer1
+userPassword: test
+
+dn: uid=oppmann,ou=Users,dc=foreningenbs,dc=no
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: oppmann
+cn: Oppmann
+sn: 1
+uidNumber: 10002
+gidNumber: 20001
+homeDirectory: /home/oppmann
+userPassword: test
+
+dn: uid=utflyttet1,ou=Users,dc=foreningenbs,dc=no
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: utflyttet1
+cn: Utflyttet 1
+sn: 1
+uidNumber: 10003
+gidNumber: 20001
+homeDirectory: /home/utflyttet1
+userPassword: test
+
+dn: cn=beboer,ou=Groups,dc=foreningenbs,dc=no
+objectClass: groupOfNames
+objectClass: posixGroup
+cn: beboer
+gidNumber: 20000
+member: uid=beboer1,ou=Users,dc=foreningenbs,dc=no
+
+dn: cn=utflyttet,ou=Groups,dc=foreningenbs,dc=no
+objectClass: groupOfNames
+objectClass: posixGroup
+cn: utflyttet
+gidNumber: 20001
+member: uid=utflyttet1,ou=Users,dc=foreningenbs,dc=no
+
+dn: cn=lpadmin,ou=Groups,dc=foreningenbs,dc=no
+objectClass: groupOfNames
+objectClass: posixGroup
+cn: lpadmin
+gidNumber: 20006
+member: uid=oppmann,ou=Users,dc=foreningenbs,dc=no
