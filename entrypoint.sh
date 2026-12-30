@@ -6,7 +6,14 @@ make-queues
 # Left behind if the container was killed.
 rm -f /run/sssd.pid /run/cups/cupsd.pid
 
-trap 'kill $(jobs -p); wait; exit 0' TERM INT
+stop() {
+  # A job that is being printed holds this lock until it is billed. CUPS kills
+  # the backends when it stops, and starts the jobs that were waiting again later.
+  flock /run/cups/printing.lock kill $(jobs -p)
+  wait
+  exit 0
+}
+trap stop TERM INT
 
 sssd -i --logger=stderr &
 cupsd -f &

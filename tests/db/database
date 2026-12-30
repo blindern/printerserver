@@ -1,0 +1,1 @@
+host=postgresql-1.zt.foreningenbs.no dbname=pykota user=pykotaadmin password=test

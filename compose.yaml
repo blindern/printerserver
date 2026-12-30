@@ -11,11 +11,13 @@ services:
       PRINTER_URI: socket://printer
     # Never look up the production hosts, even while db or ldap is down.
     dns: 127.0.0.1
+    # Stopping waits for the current job to be printed and billed.
+    stop_grace_period: 10m
     ports:
       - "127.0.0.1:4631:631"
     volumes:
       - ldap-certs:/etc/fbs:ro
-      - ./tests/db/pykotadmin.conf:/etc/pykota/pykotadmin.conf:ro
+      - ./tests/db/database:/etc/pykota/database:ro
     depends_on:
       db: { condition: service_healthy }
       ldap: { condition: service_healthy }
@@ -50,6 +52,7 @@ services:
       POSTGRES_DB: pykota
       POSTGRES_PASSWORD: test
     volumes:
+      - ./pykota/schema.sql:/schema.sql:ro
       - ./tests/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       default:
