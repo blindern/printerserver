@@ -40,3 +40,18 @@ jobs:
 
       - run: docker compose push printerserver
         if: github.ref == 'refs/heads/main'
+
+      - name: Deploy
+        if: github.ref == 'refs/heads/main'
+        run: |
+          image=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          curl -sS -i -N -L -H "authorization: bearer $DEPLOYER_TOKEN" -H "content-type: application/json" -X POST "https://deployer.foreningenbs.no/deploy?stream" -d '
+          {
+            "service": "printerserver",
+            "attributes": {
+              "image": "'"$image"'"
+            }
+          }' | tee /tmp/deploy-output.txt
+          tail -1 /tmp/deploy-output.txt | grep -q "DEPLOY OK"
+        env:
+          DEPLOYER_TOKEN: ${{ secrets.DEPLOYER_TOKEN }}
