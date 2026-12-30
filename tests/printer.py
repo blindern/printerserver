@@ -18,7 +18,8 @@ def count_pages(data):
     if marker := re.search(rb"@PJL COMMENT PAGES (\d+)", data):
         return int(marker[1])
     copies = re.search(rb"NonPPDFeature: \*NumCopies (\d+)", data)
-    pages = len(re.findall(rb"^%%Page: ", data, re.M))
+    # Can't count the pages from Windows drivers that send PCL.
+    pages = len(re.findall(rb"^%%Page: ", data, re.M)) or 1
     return pages * (int(copies[1]) if copies else 1)
 
 
