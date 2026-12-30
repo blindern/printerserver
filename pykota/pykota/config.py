@@ -74,7 +74,7 @@ class PyKotaConfig :
     def getGlobalOption(self, option, ignore=False) :
         """Returns an option from the global section, or raises a PyKotaConfigError if ignore is not set, else returns None."""
         try :
-            return self.config.get("global", option, raw=1).decode(self.config_charset)
+            return self.config.get("global", option, raw=1)
         except (ConfigParser.NoSectionError, ConfigParser.NoOptionError) :
             if ignore :
                 return None
@@ -85,7 +85,7 @@ class PyKotaConfig :
         """Returns an option from the printer section, or the global section, or raises a PyKotaConfigError."""
         globaloption = self.getGlobalOption(option, ignore=True)
         try :
-            return self.config.get(printername, option, raw=1).decode(self.config_charset)
+            return self.config.get(printername, option, raw=1)
         except (ConfigParser.NoSectionError, ConfigParser.NoOptionError) :
             if globaloption is not None :
                 return globaloption
@@ -115,27 +115,27 @@ class PyKotaConfig :
             adminconf.read([self.adminfilename])
             if adminconf.sections() : # were we able to read the file ?
                 try :
-                    backendinfo["storageadmin"] = adminconf.get("global", "storageadmin", raw=1).decode(self.config_charset)
+                    backendinfo["storageadmin"] = adminconf.get("global", "storageadmin", raw=1)
                 except (ConfigParser.NoSectionError, ConfigParser.NoOptionError) :
                     if not issqlite :
                         raise PyKotaConfigError(_("Option %s not found in section global of %s") % ("storageadmin", self.adminfilename))
                 try :
-                    backendinfo["storageadminpw"] = adminconf.get("global", "storageadminpw", raw=1).decode(self.config_charset)
+                    backendinfo["storageadminpw"] = adminconf.get("global", "storageadminpw", raw=1)
                 except (ConfigParser.NoSectionError, ConfigParser.NoOptionError) :
                     pass # Password is optional
                 # Now try to overwrite the storagebackend, storageserver
                 # and storagename. This allows admins to use the master LDAP
                 # server directly and users to use the replicas transparently.
                 try :
-                    backendinfo["storagebackend"] = adminconf.get("global", "storagebackend", raw=1).decode(self.config_charset)
+                    backendinfo["storagebackend"] = adminconf.get("global", "storagebackend", raw=1)
                 except ConfigParser.NoOptionError :
                     pass
                 try :
-                    backendinfo["storageserver"] = adminconf.get("global", "storageserver", raw=1).decode(self.config_charset)
+                    backendinfo["storageserver"] = adminconf.get("global", "storageserver", raw=1)
                 except ConfigParser.NoOptionError :
                     pass
                 try :
-                    backendinfo["storagename"] = adminconf.get("global", "storagename", raw=1).decode(self.config_charset)
+                    backendinfo["storagename"] = adminconf.get("global", "storagename", raw=1)
                 except ConfigParser.NoOptionError :
                     pass
         return backendinfo
@@ -161,7 +161,7 @@ class PyKotaConfig :
         ldapinfo["ldaptls"] = self.isTrue(self.getGlobalOption("ldaptls", ignore=True))
         ldapinfo["cacert"] = self.getGlobalOption("cacert", ignore=True)
         if ldapinfo["cacert"] :
-            ldapinfo["cacert"] = ldapinfo["cacert"].strip().encode(sys.getfilesystemencoding(), "replace")
+            ldapinfo["cacert"] = ldapinfo["cacert"].strip()
         if ldapinfo["ldaptls"] :
             if not os.access(ldapinfo["cacert"] or "", os.R_OK) :
                 raise PyKotaConfigError(_("Option ldaptls is set, but certificate %s is not readable.") % repr(ldapinfo["cacert"]))
@@ -728,11 +728,11 @@ class PyKotaConfig :
         """Returns a mapping of coefficients for a particular printer."""
         branchbasename = "coefficient_"
         try :
-            globalbranches = [ (k, self.config.get("global", k).decode(self.config_charset)) for k in self.config.options("global") if k.startswith(branchbasename) ]
+            globalbranches = [ (k, self.config.get("global", k)) for k in self.config.options("global") if k.startswith(branchbasename) ]
         except ConfigParser.NoSectionError as msg :
             raise PyKotaConfigError("Invalid configuration file : %s" % msg)
         try :
-            sectionbranches = [ (k, self.config.get(printername, k).decode(self.config_charset)) for k in self.config.options(printername) if k.startswith(branchbasename) ]
+            sectionbranches = [ (k, self.config.get(printername, k)) for k in self.config.options(printername) if k.startswith(branchbasename) ]
         except ConfigParser.NoSectionError as msg :
             sectionbranches = []
         branches = {}

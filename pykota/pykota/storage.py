@@ -580,7 +580,7 @@ class BaseStorage :
 
     def querydebug(self, qmsg) :
         """Logs a database query, where all queries are already UTF-8 encoded."""
-        self.tool.logdebug(qmsg.decode("UTF-8", "replace"))
+        self.tool.logdebug(qmsg)
 
     def hasWildCards(self, pattern) :
         """Returns True if the pattern contains wildcards, else False."""
@@ -690,7 +690,7 @@ class BaseStorage :
         uniquedic = {}
         for parent in printer.Parents :
             uniquedic[parent.Name] = parent
-        printer.Parents = uniquedic.values()
+        printer.Parents = list(uniquedic.values())
         return printer.Parents
 
     def getGroupMembers(self, group) :

@@ -22,12 +22,14 @@
 """This modules implements a page counter for PCLXL (aka PCL6) documents."""
 
 import sys
-import os
-import mmap
-from struct import unpack
+import struct
 
 from . import pdlparser
 from . import pjl
+
+def unpack(format, data) :
+    """Unpacks binary data from a document read as Latin-1."""
+    return struct.unpack(format, data.encode("latin1"))
 
 class Parser(pdlparser.PDLParser) :
     """A parser for PCLXL (aka PCL6) documents."""
@@ -401,16 +403,13 @@ class Parser(pdlparser.PDLParser) :
            xl_refsup30r089.pdf
         """
 
-        infileno = self.infile.fileno()
-        self.minfile = minfile = mmap.mmap(infileno, os.fstat(infileno)[6], prot=mmap.PROT_READ, flags=mmap.MAP_SHARED)
+        # Latin-1 keeps one character per byte.
+        self.minfile = minfile = self.infile.read().decode("latin1")
 
         self.iscolor = False
 
         found = False
-        while not found :
-            line = self.infile.readline()
-            if not line :
-                break
+        for line in minfile.split("\n") :
             pos = line.find(" HP-PCL XL;")
             if pos == -1 :
                 pos = line.find(" BROTHER XL2HB;")
@@ -425,6 +424,7 @@ class Parser(pdlparser.PDLParser) :
                 #
                 else :
                     raise pdlparser.PDLParserError("Unknown endianness marker 0x%02x at start !" % endian)
+                break
         if not found :
             raise pdlparser.PDLParserError("This file doesn't seem to be PCLXL (aka PCL6)")
 
@@ -614,26 +614,18 @@ class Parser(pdlparser.PDLParser) :
         self.pagecount = 0
         self.escapedStuff = {}   # For escaped datas, mostly PJL commands
         self.prescribeStuff = {} # For Kyocera Prescribe commands
-        pos = oldpos = 0
+        pos = 0
         try :
-            try :
-                while 1 :
-                    try :
-                        tag = ord(minfile[pos])
-                    except OverflowError :
-                        pos = oldpos + 1
-                    #self.logdebug("0x%08x : 0x%02x" % (pos, tag))
-                    pos += 1
-                    length = tags[tag]
-                    if length :
-                        if callable(length) :
-                            length = length(pos)
-                        oldpos = pos
-                        pos += length
-            except IndexError : # EOF ?
-                pass
-        finally :
-            self.minfile.close()
+            while 1 :
+                tag = ord(minfile[pos])
+                pos += 1
+                length = tags[tag]
+                if length :
+                    if callable(length) :
+                        length = length(pos)
+                    pos += length
+        except IndexError : # EOF ?
+            pass
 
         # now handle number of copies for each page (may differ).
         if self.iscolor :

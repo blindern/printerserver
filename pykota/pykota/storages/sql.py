@@ -458,7 +458,7 @@ class SQLStorage :
         pattern = pattern or "*"
         patterns = pattern.split(",")
         patdict = {}.fromkeys(patterns)
-        patterns = patdict.keys() # Ensures the uniqueness of each pattern, but we lose the cmd line ordering
+        patterns = list(patdict.keys()) # Ensures the uniqueness of each pattern, but we lose the cmd line ordering
         # BEWARE : if a single pattern contains wild cards, we'll still use the slow route.
         storageEntryFromRecord = getattr(self, "storage%sFromRecord" % entrytype)
         cachename = tablename.upper()

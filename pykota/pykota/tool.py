@@ -116,8 +116,7 @@ class Tool :
     def printInfo(self, message, level="info") :
         """Sends a message to standard error."""
         sys.stderr.write("%s: %s\n" % (level.upper(), \
-                                       message.encode(self.charset, \
-                                                      "replace")))
+                                       message))
         sys.stderr.flush()
 
     def adminOnly(self, restricted=True) :
@@ -178,7 +177,7 @@ class Tool :
             if crashrecipient :
                 admin = self.config.getAdminMail("global") # Nice trick, isn't it ?
                 server = smtplib.SMTP(self.smtpserver)
-                msg = MIMEText(fullmessage.encode(self.charset, "replace"), _charset=self.charset)
+                msg = MIMEText(fullmessage, _charset=self.charset)
                 msg["Subject"] = Header("PyKota v%s crash traceback !" \
                                         % __version__, charset=self.charset, errors="replace")
                 msg["From"] = admin
@@ -481,8 +480,6 @@ class PyKotaTool(Tool) :
 
     def externalMailTo(self, cmd, action, user, printer, message) :
         """Warns the user with an external command."""
-        cmd = cmd.encode(self.charset, "replace")
-        message = message.encode(self.charset, "replace")
         username = user.Name
         printername = printer.Name
         email = user.Email or user.Name

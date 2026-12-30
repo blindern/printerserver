@@ -47,8 +47,7 @@ class Logger :
                                                       "DEBUG").upper(), \
                            syslog.LOG_DEBUG)
         try :
-            message = message.strip().encode(sys.stdout.encoding or "UTF-8", \
-                                             "replace")
+            message = message.strip()
         except UnicodeDecodeError :
             pass
         syslog.syslog(priority, "(PID %s) : %s" % (os.getpid(), message))

@@ -122,7 +122,7 @@ class BaseHandler :
         """Returns a list of textual error states from a binary value."""
         states = []
         for i in range(min(len(value), len(printerDetectedErrorStateValues))) :
-            byte = ord(value[i])
+            byte = value[i]
             bytedescription = printerDetectedErrorStateValues[i]
             for (k, v) in bytedescription.items() :
                 if byte & k :
@@ -140,8 +140,8 @@ class BaseHandler :
                 errormask = defaultErrorMask
             if errormask is None :
                 errormask = defaultErrorMask
-            errormaskbytes = [ chr((errormask & 0xff00) >> 8),
-                               chr((errormask & 0x00ff)),
+            errormaskbytes = [ (errormask & 0xff00) >> 8,
+                               errormask & 0x00ff,
                              ]
             errorConditions = self.extractErrorStates(errormaskbytes)
             self.parent.filter.logdebug("Error conditions for mask 0x%04x : %s" \
@@ -297,7 +297,7 @@ class Handler(BaseHandler) :
                                              "error")
             self.initValues()
         else :
-            self.printerInternalPageCounter = max(self.printerInternalPageCounter, int(varBinds[0][1].prettyPrint() or "0"))
+            self.printerInternalPageCounter = max(self.printerInternalPageCounter or 0, int(varBinds[0][1].prettyPrint() or "0"))
             try :
                 self.printerStatus = int(varBinds[1][1].prettyPrint())
             except ValueError :
@@ -308,7 +308,7 @@ class Handler(BaseHandler) :
             except ValueError :
                 self.parent.filter.logdebug("The printer reported a non-integer device status, it will be converted to 1 ('unknown')")
                 self.deviceStatus = 1
-            self.printerDetectedErrorState = self.extractErrorStates(str(varBinds[3][1]))
+            self.printerDetectedErrorState = self.extractErrorStates(bytes(varBinds[3][1]))
             self.parent.filter.logdebug("SNMP answer decoded : PageCounter : %s  PrinterStatus : '%s'  DeviceStatus : '%s'  PrinterErrorState : '%s'" \
                                             % (self.printerInternalPageCounter, \
                                                    printerStatusValues.get(self.printerStatus), \

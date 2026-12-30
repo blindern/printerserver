@@ -88,29 +88,6 @@ class JobTicket :
         except AttributeError : # None
             self.OriginatingUserName = ""
 
-        # The options weren't retrieved from the job ticket but from the
-        # command line instead, so they already are in unicode form.
-        # That's why we convert them back to the ticket's charset.
-        try :
-            self.Options = self.Options.encode(self.Charset, "replace")
-        except AttributeError :
-            pass
-
-        for attrib in ("OriginatingUserName",
-                       "OriginatingHostName",
-                       "Title",
-                       "BillingCode",
-                       "PrinterName",
-                       "Options",
-                       "Charset",
-                       "UUID",
-                       "MimeType") :
-            try :
-                setattr(self, attrib,
-                              getattr(self, attrib).decode(self.Charset, "replace")) # Charset itself should only be stored in ascii anyway
-            except AttributeError :
-                pass
-
         self.OriginalUserName = self.OriginatingUserName[:]
 
 if __name__ == "__main__" :

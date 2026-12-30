@@ -226,7 +226,7 @@ class CUPSBackend(PyKotaTool) :
         if not self.checkCUPSVersion() :
             self.printInfo("BEWARE : CUPS is too old. You should use CUPS v1.3.4 or higher.", "error")
 
-        self.PrinterName = os.environ.get("PRINTER", "")
+        self.PrinterName = os.environ.get("PRINTER", "").removesuffix("-biblionette")
         directories = [ self.config.getPrinterDirectory(self.PrinterName),
                         tempfile.gettempdir() ]
         self.Directory = None
@@ -256,7 +256,7 @@ class CUPSBackend(PyKotaTool) :
         self.UserName = self.Ticket.OriginatingUserName
 
         self.DataFile = (os.path.join(self.Directory, "%s-%s-%s-%s" % \
-                   (self.myname, self.PrinterName, self.UserName, self.Ticket.JobId))).encode(sys.getfilesystemencoding(), "replace")
+                   (self.myname, self.PrinterName, self.UserName, self.Ticket.JobId)))
 
         muststartwith = "%s:" % self.myname
         device_uri = os.environ.get("DEVICE_URI", "")
@@ -378,7 +378,7 @@ class CUPSBackend(PyKotaTool) :
         if confirmationcommand :
             self.logdebug("Launching subprocess [%s] to ask for user confirmation." \
                                      % confirmationcommand)
-            inputfile = os.popen(confirmationcommand.encode(self.charset, "replace"), "r")
+            inputfile = os.popen(confirmationcommand, "r")
             try :
                 for answer in inputfile.xreadlines() :
                     answer = answer.strip().upper()
@@ -400,7 +400,7 @@ class CUPSBackend(PyKotaTool) :
             username = billingcode = action = reason = None
             self.logdebug("Launching subprocess [%s] to overwrite the job ticket." \
                                      % jobticketcommand)
-            inputfile = os.popen(jobticketcommand.encode(self.charset, "replace"), "r")
+            inputfile = os.popen(jobticketcommand, "r")
             try :
                 for line in inputfile.xreadlines() :
                     line = line.strip()
@@ -411,13 +411,13 @@ class CUPSBackend(PyKotaTool) :
                         self.logdebug("Seen CANCEL command.")
                         action = "CANCEL"
                     elif line.startswith("USERNAME=") :
-                        username = line.split("=", 1)[1].strip().decode(self.charset, "replace")
+                        username = line.split("=", 1)[1].strip()
                         self.logdebug("Seen new username [%s]" % username)
                     elif line.startswith("BILLINGCODE=") :
-                        billingcode = line.split("=", 1)[1].strip().decode(self.charset, "replace")
+                        billingcode = line.split("=", 1)[1].strip()
                         self.logdebug("Seen new billing code [%s]" % billingcode)
                     elif line.startswith("REASON=") :
-                        reason = line.split("=", 1)[1].strip().decode(self.charset, "replace")
+                        reason = line.split("=", 1)[1].strip()
                         self.logdebug("Seen new reason [%s]" % reason)
             except IOError as msg :
                 self.logdebug("IOError while reading subprocess' output : %s" % msg)
@@ -450,7 +450,7 @@ class CUPSBackend(PyKotaTool) :
             self.logdebug("Reading input datas from %s" % self.Ticket.FileName)
             mustclose = 1
         else :
-            infile = sys.stdin
+            infile = sys.stdin.buffer
             self.logdebug("Reading input datas from stdin")
         CHUNK = 64*1024         # read 64 Kb at a time
         dummy = 0
@@ -530,7 +530,7 @@ class CUPSBackend(PyKotaTool) :
         setenv("PYKOTALANG", self.language, self.charset)
         setenv("PYKOTAPRINTERNAME", self.PrinterName, self.charset)
         setenv("PYKOTADIRECTORY", self.Directory, self.charset)
-        setenv("PYKOTADATAFILE", self.DataFile.decode(sys.getfilesystemencoding()), self.charset)
+        setenv("PYKOTADATAFILE", self.DataFile, self.charset)
         setenv("PYKOTAJOBSIZEBYTES", str(self.JobSizeBytes), self.charset)
         setenv("PYKOTAMD5SUM", self.JobMD5Sum, self.charset)
         setenv("PYKOTAJOBORIGINATINGHOSTNAME", self.Ticket.OriginatingHostName or "", self.charset)
@@ -619,7 +619,7 @@ class CUPSBackend(PyKotaTool) :
         prehook = self.config.getPreHook(self.PrinterName)
         if prehook :
             self.logdebug("Executing pre-hook [%s]..." % prehook)
-            retcode = os.system(prehook.encode(self.charset, "replace"))
+            retcode = os.system(prehook)
             self.logdebug("pre-hook exited with status %s." % retcode)
 
     def launchPostHook(self) :
@@ -627,7 +627,7 @@ class CUPSBackend(PyKotaTool) :
         posthook = self.config.getPostHook(self.PrinterName)
         if posthook :
             self.logdebug("Executing post-hook [%s]..." % posthook)
-            retcode = os.system(posthook.encode(self.charset, "replace"))
+            retcode = os.system(posthook)
             self.logdebug("post-hook exited with status %s." % retcode)
 
     def improveMessage(self, message) :
@@ -811,7 +811,7 @@ class CUPSBackend(PyKotaTool) :
                     self.printInfo(_("User %s not registered in the PyKota system, applying external policy (%s) for printer %s") % (self.UserName, commandline, self.PrinterName))
                 if not userpquota.Exists :
                     self.printInfo(_("User %s doesn't have quota on printer %s in the PyKota system, applying external policy (%s) for printer %s") % (self.UserName, self.PrinterName, commandline, self.PrinterName))
-                if os.system(commandline.encode(self.charset, "replace")) :
+                if os.system(commandline) :
                     self.printInfo(_("External policy %s for printer %s produced an error. Job rejected. Please check PyKota's configuration files.") % (commandline, self.PrinterName), "error")
                     policy = "EXTERNALERROR"
                     break
@@ -866,7 +866,7 @@ class CUPSBackend(PyKotaTool) :
                     self.Action = newaction
                     if script is not None :
                         self.logdebug(msg + "launching subprocess [%s] to notify user." % script)
-                        os.system(script.encode(self.charset, "replace"))
+                        os.system(script)
         self.logdebug("Retrieval of billing code information done.")
 
     def checkIfDupe(self) :
@@ -903,7 +903,7 @@ class CUPSBackend(PyKotaTool) :
                         self.Reason = _("Duplicate print jobs are not allowed on printer %s.") % self.PrinterName
                     else :
                         self.logdebug("Launching subprocess [%s] to see if duplicate jobs should be allowed or not." % denyduplicates)
-                        fanswer = os.popen(denyduplicates.encode(self.charset, "replace"), "r")
+                        fanswer = os.popen(denyduplicates, "r")
                         self.Action = fanswer.read().strip().upper()
                         fanswer.close()
                         if self.Action == "DENY" :
@@ -945,11 +945,10 @@ class CUPSBackend(PyKotaTool) :
                     self.printInfo(_("Impossible to connect to SMTP server : %s") % msg, "error")
                 else :
                     try :
-                        msg = MIMEText(fullmessage.encode(self.charset,
-                                                          "replace"),
+                        msg = MIMEText(fullmessage,
                                        _charset=self.charset)
                         subject = _("Print Quota")
-                        msg["Subject"] = Header(subject.encode(self.charset, "replace"),
+                        msg["Subject"] = Header(subject,
                                                 charset=self.charset,
                                                 errors="replace")
                         msg["From"] = adminmail
@@ -1271,18 +1270,18 @@ class CUPSBackend(PyKotaTool) :
         """Launches the original backend."""
         originalbackend = os.path.join(os.path.split(sys.argv[0])[0], self.RealBackend)
         if not isBanner :
-            arguments = [os.environ["DEVICE_URI"]] + [a.encode("UTF-8") for a in sys.argv[1:]]
+            arguments = [os.environ["DEVICE_URI"]] + sys.argv[1:]
         else :
             # For banners, we absolutely WANT
             # to remove any filename from the command line !
             self.logdebug("It looks like we try to print a banner.")
-            arguments = [os.environ["DEVICE_URI"]] + [a.encode("UTF-8") for a in sys.argv[1:6]]
+            arguments = [os.environ["DEVICE_URI"]] + sys.argv[1:6]
         arguments[2] = self.UserName # in case it was overwritten by external script
         # TODO : do something about job-billing option, in case it was overwritten as well...
         # TODO : do something about the job title : if we are printing a banner and the backend
         # TODO : uses the job's title to name an output file (cups-pdf:// for example), we're stuck !
 
-        self.logdebug("Starting original backend %s with args %s" % (originalbackend, " ".join(['"%s"' % a.decode("UTF-8") for a in arguments])))
+        self.logdebug("Starting original backend %s with args %s" % (originalbackend, " ".join(['"%s"' % a for a in arguments])))
         pid = os.fork()
         self.logdebug("Forked !")
         if pid == 0 :

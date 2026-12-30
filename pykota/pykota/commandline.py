@@ -78,11 +78,11 @@ def load_arguments_file(option, opt, value, optionparser) :
     """Loads arguments from a file, one per line."""
     setattr(optionparser.values, option.dest, value)
     try :
-        argsfile = open(value.encode(getdefaultcharset(), "replace"), "r")
+        argsfile = open(value, "r")
     except IOError :
         loginvalidparam(opt, value, additionalinfo=_("this option will be ignored"))
     else :
-        arguments = [ l.strip().decode(getdefaultcharset(), "replace") for l in argsfile.readlines() ]
+        arguments = [ l.strip() for l in argsfile.readlines() ]
         argsfile.close()
         for i in range(len(arguments)) :
             argi = arguments[i]

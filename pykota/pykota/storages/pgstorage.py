@@ -22,8 +22,6 @@
 
 """This module defines a class to access to a PostgreSQL database backend."""
 
-from types import StringType
-
 from pykota.errors import PyKotaStorageError
 from pykota.storage import BaseStorage
 from pykota.storages.sql import SQLStorage
@@ -66,10 +64,6 @@ class Storage(BaseStorage, SQLStorage) :
             msg = "%(msg)s --- the most probable cause of your problem is that PostgreSQL is down, or doesn't accept incoming connections because you didn't configure it as explained in PyKota's documentation." % locals()
             raise PGError(msg)
         self.closed = False
-        try :
-            self.quote = self.database._quote
-        except AttributeError : # pg <v4.x
-            self.quote = pg._quote
         try :
             self.database.query("SET CLIENT_ENCODING TO 'UTF-8';")
         except PGError as msg :
@@ -115,7 +109,7 @@ class Storage(BaseStorage, SQLStorage) :
     def doSearch(self, query) :
         """Does a search query."""
         result = self.doRawSearch(query)
-        if (result is not None) and (result.ntuples() > 0) :
+        if (result is not None) and (len(result) > 0) :
             return result.dictresult()
 
     def doModify(self, query) :
@@ -132,19 +126,15 @@ class Storage(BaseStorage, SQLStorage) :
 
     def doQuote(self, field) :
         """Quotes a field for use as a string in SQL queries."""
-        if type(field) == type(0.0) :
-            typ = "decimal"
-        elif type(field) == type(0) :
-            typ = "int"
-        elif type(field) == type(0) :
-            typ = "int"
-        else :
-            typ = "text"
-        return self.quote(field, typ)
+        if field is None :
+            return "NULL"
+        if isinstance(field, (int, float)) :
+            return str(field)
+        return "'%s'" % self.database.escape_string(field)
 
     def prepareRawResult(self, result) :
         """Prepares a raw result by including the headers."""
-        if result.ntuples() > 0 :
+        if len(result) > 0 :
             entries = [result.listfields()]
             entries.extend(result.getresult())
             nbfields = len(entries[0])
@@ -152,7 +142,7 @@ class Storage(BaseStorage, SQLStorage) :
                 fields = list(entries[i])
                 for j in range(nbfields) :
                     field = fields[j]
-                    if type(field) == StringType :
+                    if type(field) == str :
                         fields[j] = databaseToUnicode(field)
                 entries[i] = tuple(fields)
             return entries

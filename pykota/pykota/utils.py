@@ -103,11 +103,8 @@ def databaseToUnicode(text) :
         return None
 
 def unicodeToDatabase(text) :
-    """Converts from unicode to database format (UTF-8)."""
-    if text is not None :
-        return text.encode("UTF-8")
-    else :
-        return None
+    """Converts from unicode to database format, which is the same in Python 3."""
+    return text
 
 def getdefaultcharset() :
     """Returns the default charset to use."""

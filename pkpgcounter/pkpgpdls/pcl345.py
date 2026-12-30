@@ -22,12 +22,14 @@
 """This modules implements a page counter for PCL3/4/5 documents."""
 
 import sys
-import os
-import mmap
-from struct import unpack
+import struct
 
 from . import pdlparser
 from . import pjl
+
+def unpack(format, data) :
+    """Unpacks binary data from a document read as Latin-1."""
+    return struct.unpack(format, data.encode("latin1"))
 
 NUL = chr(0x00)
 LINEFEED = chr(0x0a)
@@ -357,7 +359,7 @@ class Parser(pdlparser.PDLParser) :
                 return (None, None)
             if char == '-' :
                 sign = -1
-            elif not char.isdigit() :
+            elif not ("0" <= char <= "9") :
                 if value is not None :
                     return (sign*value, char)
                 else :
@@ -404,8 +406,8 @@ class Parser(pdlparser.PDLParser) :
            PCL5 Printer Language Technical Quick Reference Guide
            http://h20000.www2.hp.com/bc/docs/support/SupportManual/bpl13205/bpl13205.pdf
         """
-        infileno = self.infile.fileno()
-        self.minfile = minfile = mmap.mmap(infileno, os.fstat(infileno)[6], prot=mmap.PROT_READ, flags=mmap.MAP_SHARED)
+        # Latin-1 keeps one character per byte.
+        self.minfile = minfile = self.infile.read().decode("latin1")
         self.pages = {}
         self.pagecount = 0
         self.resets = 0
@@ -473,13 +475,10 @@ class Parser(pdlparser.PDLParser) :
 
         self.pos = 0
         try :
-            try :
-                while 1 :
-                    tags[self.readByte()]()
-            except IndexError : # EOF ?
-                pass
-        finally :
-            self.minfile.close()
+            while 1 :
+                tags[self.readByte()]()
+        except IndexError : # EOF ?
+            pass
 
         self.logdebug("Pagecount : \t\t\t%i" % self.pagecount)
         self.logdebug("Resets : \t\t\t%i" % self.resets)

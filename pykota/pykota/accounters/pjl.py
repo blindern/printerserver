@@ -28,7 +28,7 @@ import os
 import socket
 import time
 import threading
-import Queue
+import queue as Queue
 
 from pykota import constants
 

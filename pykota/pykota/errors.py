@@ -29,10 +29,7 @@ class PyKotaError(Exception) :
 
     def __str__(self) :
         """Returns an unicode string representation."""
-        try :
-            return unicode(self.value, errors="replace")
-        except TypeError :
-            return unicode(self.value) # None and strings which are already unicode
+        return str(self.value)
 
 class PyKotaToolError(PyKotaError) :
     """PyKota Exception for all executables."""

@@ -104,10 +104,6 @@ class Storage(BaseStorage, SQLStorage) :
                 rowdict = {}
                 for field in fields.keys() :
                     value = row[field]
-                    try :
-                        value = value.encode("UTF-8")
-                    except :
-                        pass
                     rowdict[fields[field]] = value
                 rows.append(rowdict)
             return rows

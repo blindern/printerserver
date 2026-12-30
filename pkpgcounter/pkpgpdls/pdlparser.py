@@ -58,7 +58,9 @@ class PDLParser :
             raise PDLParserError("Invalid file format !")
         else :
             self.logdebug("Input file is in the '%s' file format." % self.format)
-        self.infile = open(self.filename, self.openmode)
+        # Text formats can hold any byte, so decode them like isValid() does.
+        encoding = None if "b" in self.openmode else "latin1"
+        self.infile = open(self.filename, self.openmode, encoding=encoding)
         # self.logdebug("Opened %s in '%s' mode." % (self.filename, self.openmode))
 
     def __del__(self) :

@@ -664,8 +664,8 @@ class CUPS :
         if self.username :
             pwmanager = urllib.request.HTTPPasswordMgrWithDefaultRealm()
             pwmanager.add_password(None, \
-                                   "%s%s" % (connection.get_host(), \
-                                             connection.get_selector()), \
+                                   "%s%s" % (connection.host, \
+                                             connection.selector), \
                                    self.username, \
                                    self.password or "")
             authhandler = urllib.request.HTTPBasicAuthHandler(pwmanager)

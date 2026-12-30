@@ -137,7 +137,7 @@ class DumPyKota(PyKotaTool) :
         retcode = 0
         nbentries = 0
         mustclose = False
-        outfname = options.output.strip().encode(sys.getfilesystemencoding())
+        outfname = options.output.strip()
         if outfname == "-" :
             self.outfile = sys.stdout
         else :
@@ -246,8 +246,7 @@ class DumPyKota(PyKotaTool) :
                     line = []
                     for value in entry :
                         try :
-                            strvalue = '"%s"' % value.encode(self.charset, \
-                                                             "replace").replace(separator,
+                            strvalue = '"%s"' % value.replace(separator,
                                                                                 "\\%s" % separator).replace('"', '\\"')
                         except AttributeError :
                             if value is None :
@@ -309,8 +308,7 @@ class DumPyKota(PyKotaTool) :
             billingcode = entry[fields["billingcode"]] or "-"
             for pagenum in range(1, jobsize+1) :
                 line = "%s %s %s [%s] %s %s %s %s" % (printername, username, jobid, jobdate, pagenum, copies, billingcode, hostname)
-                self.outfile.write("%s\n" % line.encode(self.charset,
-                                                        "replace"))
+                self.outfile.write("%s\n" % line)
         return 0
 
     def dumpXml(self, allentries, datatypes) :
@@ -326,8 +324,7 @@ class DumPyKota(PyKotaTool) :
                 x.entry()
                 for (header, value) in zip(headers, entry) :
                     try :
-                        strvalue = saxutils.escape(value.encode("UTF-8", \
-                                                                "replace"), \
+                        strvalue = saxutils.escape(value, \
                                                    { "'" : "&apos;", \
                                                      '"' : "&quot;" })
                     except AttributeError :
