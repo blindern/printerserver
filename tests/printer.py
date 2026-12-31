@@ -1,14 +1,18 @@
 """Simulated printer: receives jobs on port 9100 and answers SNMP on port 161.
 
 The page counter rises by the number of pages printed, like on the real one.
+What it prints is saved in /prints.
 """
 
 import re
 import socket
+import subprocess
 import threading
 import time
+from pathlib import Path
 
 IDLE, PRINTING = 3, 4
+PRINTS = Path("/prints")
 
 counter = 185409
 status = IDLE
@@ -23,6 +27,18 @@ def count_pages(data):
     return pages * (int(copies[1]) if copies else 1)
 
 
+def save(data):
+    """Saves PostScript as PDF, and other formats as they are."""
+    name = PRINTS / time.strftime("%Y-%m-%d_%H-%M-%S")
+    start = data.find(b"%!")
+    if start != -1:
+        postscript = data[start:].split(b"\x1b%-12345X")[0]
+        command = ["gs", "-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", f"-sOutputFile={name}.pdf", "-"]
+        if subprocess.run(command, input=postscript).returncode == 0:
+            return
+    name.with_suffix(".prn").write_bytes(data)
+
+
 def receive_jobs():
     global counter, status
     server = socket.create_server(("", 9100))
@@ -35,6 +51,7 @@ def receive_jobs():
 
         pages = count_pages(data)
         status = PRINTING
+        save(data)
         for _ in range(pages):
             time.sleep(0.3)
             counter += 1
@@ -106,5 +123,6 @@ def answer_snmp():
         server.sendto(tlv(0x30, tlv(0x02, version) + tlv(0x04, community) + tlv(0xA2, response)), client)
 
 
+PRINTS.mkdir(exist_ok=True)
 threading.Thread(target=receive_jobs, daemon=True).start()
 answer_snmp()

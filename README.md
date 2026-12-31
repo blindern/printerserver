@@ -40,6 +40,7 @@ LDAP server and a simulated printer, prints to it and checks what was billed.
 
 To look around, open https://localhost:4631 after `docker compose up`. The users
 are in [tests/ldap/data.ldif](tests/ldap/data.ldif), all with password `test`.
+`docker compose cp printer:/prints .` gets what was printed.
 
 `docker compose down -v` removes everything.
 
